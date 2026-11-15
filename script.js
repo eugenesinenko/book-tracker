@@ -45,18 +45,34 @@ author.append(authorLabel, book.author);
 const status = document.createElement('p');
 const statusLabel = document.createElement('strong');
 statusLabel.textContent = 'Статус: ';
-const statusBadge = document.createElement('span');
-statusBadge.classList.add('status-badge');
+
+const statusSelect = document.createElement('select');
+statusSelect.classList.add('status-badge');
+
+const optionDone = document.createElement('option');
+optionDone.value = 'done';
+optionDone.textContent = 'Прочитано';
+
+const optionReading = document.createElement('option');
+optionReading.value = 'reading';
+optionReading.textContent = 'Читаю';
+
+statusSelect.append(optionDone, optionReading);
 
 if (book.finished) {
-    statusBadge.classList.add('status-done');
-    statusBadge.textContent = 'Прочитано';
+    statusSelect.value = 'done';
+    statusSelect.classList.add('status-done');
 } else {
-    statusBadge.classList.add('status-reading');
-    statusBadge.textContent = 'Читаю';
+    statusSelect.value = 'reading';
+    statusSelect.classList.add('status-reading');
 }
 
-status.append(statusLabel, statusBadge);
+statusSelect.addEventListener('change', (event) => {
+    book.finished = event.target.value === 'done';
+    renderBooks(books);
+})
+
+status.append(statusLabel, statusSelect);
 
 //Складаємо повну інформаційну картку
 info.append(title, author, status);
@@ -86,3 +102,31 @@ const planningCount = 0;
 }
 
 renderBooks(books);
+
+const form = document.querySelector('#new-book-form');
+const authorInput = document.querySelector('#book-author');
+authorInput.addEventListener('input', () => {
+    if (/\d/.test(authorInput.value)){
+        authorInput.setCustomValidity('Ім\ʼя автора не може містити цифри!');
+    } else {
+        authorInput.setCustomValidity('');
+    }
+});
+
+form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const titleInput = document.querySelector('#book-title').value.trim();
+    const authorInputValue = authorInput.value.trim();
+    const pagesInput = Number(document.querySelector('#book-pages'.value));
+    const statusInput = document.querySelector('#book-status').value;
+
+    const newBook = {
+        title: titleInput,
+        author: authorInputValue,
+        pages: pagesInput,
+        finished: statusInput === 'done'
+    };
+    bools.push(newBook);
+    renderBooks(books);
+    form.reset();
+});
