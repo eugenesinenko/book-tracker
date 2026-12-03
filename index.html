@@ -45,6 +45,18 @@
         </section>
         <section id="my-books">
         <h2>Мої книги</h2>
+        <div class="api-controls">
+            <form id="search-form" class="search-form">
+                <label for="search-input">Пошук книг в Open library:</label>
+                <div class="search-row">
+                    <input type="search" id="search-input" name="query" value="Тарас Шевченко" placeholder="Введіть назву книги" required>
+                    <button type="submit" id="search-btn">Пошук</button> 
+                    <button type="button" id="refresh-btn">Оновити</button>
+                </div>
+            </form>
+        </div>
+        <p id="loading-status" class="status-message" hidden>Завантаження...</p>
+        <p id="error-message" class="error-message" hidden>Помилка при завантаженні даних. Спробуйте ще раз.</p>
         <div class="cards" id="books-list"></div>
         </section>
     </main>
@@ -61,6 +73,5 @@
     <footer>
         <p>&copy; Сіненко Євген Сергійович, ФІОТ, ІП-53, 2026, Трекер прочитаних книг</p>
     </footer>
-    <script src="js/app.js"></script>
 </body>
 </html>

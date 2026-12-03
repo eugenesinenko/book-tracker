@@ -323,3 +323,72 @@ footer p {
         grid-template-columns: repeat(5, 1fr);
     }
 }
+form input[type="number"],
+form input[type="search"] {
+    width: 100%;
+    max-width: 400px;
+    padding: 0.6rem 0.8rem;
+    font-size: 1rem;
+    font-family: var(--font-body);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: var(--text-main);
+    transition: all 0.25s ease;
+}
+
+form input[type="number"]:focus,
+form input[type="search"]:focus {
+    outline: none;
+    border-color: var(--bg-accent);
+    box-shadow: 0 0 0 3px rgba(139, 90, 43, 0.2);
+}
+
+.api-controls {
+    margin-bottom: 1.25rem;
+}
+
+.search-form {
+    padding: 1rem 1.25rem;
+}
+
+.search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0;
+}
+
+.search-row input[type="search"] {
+    flex: 1;
+    min-width: 200px;
+}
+
+form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.status-message {
+    padding: 0.8rem 1rem;
+    border-radius: 6px;
+    background-color: var(--status-planning-bg);
+    color: var(--status-planning-text);
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.status-none {
+    background-color: #e9e2d8;
+    color: #4a3c31;
+}
+
+.error-message {
+    padding: 0.8rem 1rem;
+    border-radius: 6px;
+    background-color: #d93025;
+    color: #ffffff;
+    border: 1px solid #a50e0e;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
