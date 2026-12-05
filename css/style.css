@@ -229,10 +229,18 @@ form button:active {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.2rem 0.6rem;
+    padding: 0.25rem 0.65rem;
+    border: none;
     border-radius: 12px;
+    font-family: inherit;
     font-size: 0.85rem;
     font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+}
+
+.status-badge:hover {
+    opacity: 0.85;
 }
 
 .status-badge::before {

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Трекер прочитаних книг</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script src="script.js" defer></script>
 </head>
 <body>
@@ -15,26 +16,26 @@
         <a href="#my-books">Мої книги</a>
     </nav>
     </header>
-    <div class="layout-wrapper">
+    <div class="layout-wrapper" id="app">
     <main>
         <section id="add-book">
             <h2>Додати книгу</h2>
-            <form action="#" method="POST" id="new-book-form">
+            <form action="#" method="POST" id="new-book-form" @submit.prevent="addBook">
                 <div>
                     <label for="book-title">Назва книги:</label>
-                    <input type="text" id="book-title" name="title" placeholder="Наприклад: Кайдашева сімʼя" required>
+                    <input type="text" id="book-title" name="title" v-model.trim="newBook.title" placeholder="Наприклад: Кайдашева сімʼя" required>
                 </div>
                 <div>
                     <label for="book-author">Автор:</label>
-                    <input type="text" id="book-author" name="author" placeholder="Наприклад: Іван Нечуй-Левицький" required pattern="[^0-9]+">
+                    <input type="text" id="book-author" name="author" v-model.trim="newBook.author" @input="validateAuthor" placeholder="Наприклад: Іван Нечуй-Левицький" required pattern="[^0-9]+">
                 </div>
                 <div>
                     <label for="book-pages">Кількість сторінок:</label>
-                    <input type="number" id="book-pages" name="pages" placeholder="Наприклад: 150" required min="1">
+                    <input type="number" id="book-pages" name="pages" v-model.number="newBook.pages" placeholder="Наприклад: 150" required min="1">
                     </div>
                     <div>
                     <label for="book-status">Статус:</label>
-                    <select id="book-status" name="status" required>
+                    <select id="book-status" name="status" v-model="newBook.status" required>
                     <option value="done">Прочитано</option>
                     <option value="reading">В процесі</option>
                     <option value="planning">Планую</option>
@@ -46,27 +47,39 @@
         <section id="my-books">
         <h2>Мої книги</h2>
         <div class="api-controls">
-            <form id="search-form" class="search-form">
+            <form id="search-form" class="search-form" @submit.prevent="loadBooks(searchQuery)">
                 <label for="search-input">Пошук книг в Open library:</label>
                 <div class="search-row">
-                    <input type="search" id="search-input" name="query" value="Тарас Шевченко" placeholder="Введіть назву книги" required>
-                    <button type="submit" id="search-btn">Пошук</button> 
-                    <button type="button" id="refresh-btn">Оновити</button>
+                    <input type="search" id="search-input" name="query" v-model="searchQuery" placeholder="Введіть назву книги" required>
+                    <button type="submit" id="search-btn" :disabled="isLoading">Пошук</button> 
+                    <button type="button" id="refresh-btn" :disabled="isLoading" @click="loadBooks(searchQuery)">Оновити</button>
                 </div>
             </form>
         </div>
-        <p id="loading-status" class="status-message" hidden>Завантаження...</p>
-        <p id="error-message" class="error-message" hidden>Помилка при завантаженні даних. Спробуйте ще раз.</p>
-        <div class="cards" id="books-list"></div>
+        <p id="loading-status" class="status-message" v-if="isLoading">Завантаження...</p>
+        <p id="error-message" class="error-message" v-if="errorMessage" v-text="errorMessage"></p>
+        <div class="cards" id="books-list">
+            <book-row
+            v-for="book in books"
+                :key="book.id"
+                :id="book.id"
+                :title="book.title"
+                :author="book.author"
+                :year="book.year"
+                :pages="book.pages"
+                :status="book.status"
+                @toggle-status="toggleStatus"
+            ></book-row>
+        </div>
         </section>
     </main>
     <aside>
         <h2>Статистика читання</h2>
-        <p id="books-count">Загалом книг: 0</p>
+        <p id="books-count">Загалом книг: {{ books.length }}</p>
         <ul>
-            <li id="stat-done">Прочитано: 0</li>
-            <li id="stat-reading">В процесі: 0</li>
-            <li id="stat-planning">В планах: 0</li>
+            <li id="stat-done">Прочитано: {{ doneCount }}</li>
+            <li id="stat-reading">В процесі: {{ readingCount }}</li>
+            <li id="stat-planning">В планах: {{ planningCount }}</li>
         </ul>
     </aside>
     </div>
