@@ -14,6 +14,7 @@
     <nav>
         <a href="#add-book">Додати нову книгу</a>
         <a href="#my-books">Мої книги</a>
+        <a href="search-books">Пошук книг</a>
     </nav>
     </header>
     <div class="layout-wrapper" id="app">
@@ -41,36 +42,84 @@
                     <option value="planning">Планую</option>
                     </select>
                 </div>
+                <div>
+                    <label for="book-rating">Оцінка:</label>
+                    <select id="book-rating" name="rating" v-model.number="newBook.rating">
+                        <option :value="0">Без оцінки</option>
+                        <option :value="5">5 - Чудово</option>
+                        <option :value="4">4 - Добре</option>
+                        <option :value="3">3 - Нормально</option>
+                        <option :value="2">2 - Слабко</option>
+                        <option :value="1">1 - Погано</option>
+                    </select>
+                </div>
                 <button type="submit">Додати</button>
             </form>
         </section>
-        <section id="my-books">
-        <h2>Мої книги</h2>
-        <div class="api-controls">
-            <form id="search-form" class="search-form" @submit.prevent="loadBooks(searchQuery)">
-                <label for="search-input">Пошук книг в Open library:</label>
-                <div class="search-row">
-                    <input type="search" id="search-input" name="query" v-model="searchQuery" placeholder="Введіть назву книги" required>
-                    <button type="submit" id="search-btn" :disabled="isLoading">Пошук</button> 
-                    <button type="button" id="refresh-btn" :disabled="isLoading" @click="loadBooks(searchQuery)">Оновити</button>
-                </div>
-            </form>
-        </div>
-        <p id="loading-status" class="status-message" v-if="isLoading">Завантаження...</p>
-        <p id="error-message" class="error-message" v-if="errorMessage" v-text="errorMessage"></p>
-        <div class="cards" id="books-list">
-            <book-row
-            v-for="book in books"
-                :key="book.id"
-                :id="book.id"
-                :title="book.title"
-                :author="book.author"
-                :year="book.year"
-                :pages="book.pages"
-                :status="book.status"
-                @toggle-status="toggleStatus"
-            ></book-row>
-        </div>
+<section id="my-books">
+            <h2>Моя бібліотека</h2>
+            <div class="filter-bar">
+                <span>Фільтр за статусом:</span>
+                <button type="button" class="filter-btn" :class="{ active: statusFilter === 'all' }" @click="statusFilter = 'all'">Усі ({{ books.length }})</button>
+                <button type="button" class="filter-btn" :class="{ active: statusFilter === 'done' }" @click="statusFilter = 'done'">Прочитано ({{ doneCount }})</button>
+                <button type="button" class="filter-btn" :class="{ active: statusFilter === 'reading' }" @click="statusFilter = 'reading'">Читаю ({{ readingCount }})</button>
+                <button type="button" class="filter-btn" :class="{ active: statusFilter === 'planning' }" @click="statusFilter = 'planning'">В планах ({{ planningCount }})</button>
+            </div>
+
+            <p class="error-message" v-if="dbErrorMessage" v-text="dbErrorMessage"></p>
+            <p class="empty-hint" v-if="filteredBooks.length === 0">
+                У бібліотеці поки немає книг за обраним фільтром. Додайте книгу через форму або збережіть із результатів пошуку.
+            </p>
+
+            <div class="cards" id="books-list">
+                <book-row
+                    v-for="book in filteredBooks"
+                    :key="book.id"
+                    :id="book.id"
+                    :title="book.title"
+                    :author="book.author"
+                    :year="book.year"
+                    :pages="book.pages"
+                    :status="book.status"
+                    :rating="book.rating"
+                    @toggle-status="toggleStatus"
+                    @update-rating="updateRating"
+                    @delete-book="deleteBook"
+                ></book-row>
+            </div>
+        </section>
+        <section id="search-books">
+            <h2>Пошук книг в Open Library</h2>
+            <div class="api-controls">
+                <form id="search-form" class="search-form" @submit.prevent="loadBooks(searchQuery)">
+                    <label for="search-input">Пошук книг в Open library:</label>
+                    <div class="search-row">
+                        <input type="search" id="search-input" name="query" v-model="searchQuery" placeholder="Введіть назву книги" required>
+                        <button type="submit" id="search-btn" :disabled="isLoading">Пошук</button>
+                        <button type="button" id="refresh-btn" :disabled="isLoading" @click="loadBooks(searchQuery)">Оновити</button>
+                    </div>
+                </form>
+            </div>
+            <p id="loading-status" class="status-message" v-if="isLoading">Завантаження...</p>
+            <p id="error-message" class="error-message" v-if="errorMessage" v-text="errorMessage"></p>
+            <div class="cards" id="search-results-list">
+                <article class="book-card unread" v-for="item in searchResults" :key="item.id">
+                    <div class="book-cover">Обкладинка</div>
+                    <div class="book-info">
+                        <h3>{{ item.title }}</h3>
+                        <p><strong>Автор: </strong>{{ item.author }}</p>
+                        <p><strong>Рік видання: </strong>{{ item.year }}</p>
+                        <button
+                            type="button"
+                            class="save-btn"
+                            :disabled="isBookSaved(item.id)"
+                            @click="saveFromSearch(item)"
+                        >
+                            {{ isBookSaved(item.id) ? 'У бібліотеці' : 'Зберегти до бібліотеки' }}
+                        </button>
+                    </div>
+                </article>
+            </div>
         </section>
     </main>
     <aside>
