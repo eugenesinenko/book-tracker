@@ -24,6 +24,9 @@
 }
 body {
     margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     font-family: var(--font-body);
     font-size: 1rem;
     line-height: 1.6;
@@ -77,6 +80,8 @@ header nav a:hover {
 }
 
 .layout-wrapper {
+    flex: 1;
+    width: 100%;
     max-width: 850px;
     margin: 0 auto;
     padding: 2rem 1rem;
@@ -213,7 +218,9 @@ form button:active {
 .book-info {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
+    flex: 1;
+    width: 100%;
 }
 
 .book-card h3 {
@@ -495,8 +502,8 @@ form button:disabled {
 
 .reading-progress {
     width: 100%;
-    margin-top: 0.6rem;
-    padding-top: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.65rem;
     border-top: 1px solid var(--border-color);
 }
 
@@ -577,4 +584,91 @@ form button:disabled {
     .progress-fill.is-complete {
         animation-play-state: paused;
     }
+}
+
+.filter-btn {
+    text-decoration: none;
+    display: inline-block;
+}
+
+.book-title-link {
+    color: var(--bg-header);
+    text-decoration: none;
+}
+
+.book-title-link:hover {
+    text-decoration: underline;
+    color: var(--bg-accent);
+}
+
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-top: 0.6rem;
+}
+
+.card-actions .delete-btn {
+    margin-top: 0;
+}
+
+.details-link {
+    display: inline-block;
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    background-color: var(--bg-accent);
+    color: var(--text-light);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.details-link:hover {
+    background-color: var(--bg-header);
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: var(--bg-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.detail-card {
+    max-width: 520px;
+}
+
+.not-found-box {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+}
+
+.not-found-box h2,
+.not-found-box h3 {
+    margin-top: 0;
+}
+
+#search-results-list .save-btn {
+    margin-top: auto;
+    align-self: center;
+}
+
+.footer-link {
+    color: #e3d2c3;
+    text-decoration: underline;
+    transition: color 0.2s;
+}
+
+.footer-link:hover {
+    color: #ffffff;
 }

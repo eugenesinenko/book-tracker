@@ -86,11 +86,14 @@ async function deleteItem(id) {
     });
 }
 
-// Компонент картки збереженої книги: відображає дані, анімований прогрес-бар читання, оцінку та керування статусом
+// Компонент картки збереженої книги: використовується і в списку, і на сторінці деталей /books/:id
 const BookRow = {
-    props: ['id', 'title', 'author', 'year', 'pages', 'currentPage', 'status', 'rating'],
+    props: ['id', 'title', 'author', 'year', 'pages', 'currentPage', 'status', 'rating', 'isDetail'],
     emits: ['toggle-status', 'update-rating', 'update-progress', 'delete-book'],
     computed: {
+        detailUrl() {
+            return '/books/' + encodeURIComponent(this.id);
+        },
         statusLabel() {
             const labels = {
                 none: 'Не визначено',
@@ -129,12 +132,16 @@ const BookRow = {
         }
     },
     template: `
-        <article class="book-card" :class="{ unread: status !== 'done' }" :data-pages="totalPagesSafe">
+        <article class="book-card" :class="{ unread: status !== 'done', 'detail-card': isDetail }" :data-pages="totalPagesSafe">
             <div class="book-cover">Обкладинка</div>
             <div class="book-info">
-                <h3>{{ title }}</h3>
+                <h3>
+                    <a v-if="!isDetail" :href="detailUrl" data-link class="book-title-link">{{ title }}</a>
+                    <span v-else>{{ title }}</span>
+                </h3>
                 <p><strong>Автор: </strong>{{ author }}</p>
                 <p><strong>Рік видання: </strong>{{ year }}</p>
+                <p v-if="isDetail"><strong>Ідентифікатор запису: </strong>{{ id }}</p>
                 <p>
                     <strong>Статус: </strong>
                     <button
@@ -200,25 +207,37 @@ const BookRow = {
                     </div>
                 </div>
 
-                <button
-                    type="button"
-                    class="delete-btn"
-                    @click="$emit('delete-book', id)"
-                >
-                    Видалити
-                </button>
+                <div class="card-actions">
+                    <a v-if="!isDetail" :href="detailUrl" data-link class="details-link">Детальніше</a>
+                    <button
+                        type="button"
+                        class="delete-btn"
+                        @click="$emit('delete-book', id)"
+                    >
+                        Видалити
+                    </button>
+                </div>
             </div>
         </article>
     `
 };
 
-// Кореневий застосунок Vue 3 із збереженням стану в localStorage та IndexedDB
+// Таблиця маршрутів SPA: список усіх книг, фільтр за статусом та сторінка деталей книги
+const routes = [
+    { path: '/', view: (app) => app.renderHome() },
+    { path: '/status/:status', view: (app, params) => app.renderStatus(params) },
+    { path: '/books/:id', view: (app, params) => app.renderBookDetail(params) }
+];
+
+// Кореневий застосунок Vue 3 із клієнтською маршрутизацією History API та збереженням в IndexedDB
 Vue.createApp({
     components: {
         BookRow
     },
     data() {
         return {
+            currentView: 'home',
+            selectedBookId: null,
             books: [],
             searchResults: [],
             statusFilter: 'all',
@@ -236,6 +255,19 @@ Vue.createApp({
         };
     },
     computed: {
+        libraryHeading() {
+            const titles = {
+                all: 'Моя бібліотека',
+                done: 'Моя бібліотека: Прочитано',
+                reading: 'Моя бібліотека: Читаю',
+                planning: 'Моя бібліотека: В планах'
+            };
+            return titles[this.statusFilter] || 'Моя бібліотека';
+        },
+        selectedBook() {
+            if (!this.selectedBookId) return null;
+            return this.books.find(book => String(book.id) === String(this.selectedBookId)) || null;
+        },
         filteredBooks() {
             if (this.statusFilter === 'all') {
                 return this.books;
@@ -262,6 +294,86 @@ Vue.createApp({
         }
     },
     methods: {
+        // Нормалізація початкового шляху, якщо сторінку відкрито як /index.html
+        normalizePath(rawPath) {
+            if (!rawPath || rawPath === '/index.html') {
+                return '/';
+            }
+            return rawPath;
+        },
+        // Зіставлення поточного шляху з таблицею маршрутів та витягування параметрів (:id, :status)
+        matchRoute(path) {
+            const cleanPath = this.normalizePath(path);
+            const pathParts = cleanPath.split('/').filter(Boolean);
+
+            for (const route of routes) {
+                const routeParts = route.path.split('/').filter(Boolean);
+                if (routeParts.length !== pathParts.length) continue;
+
+                const params = {};
+                const isMatch = routeParts.every((part, i) => {
+                    if (part.startsWith(':')) {
+                        params[part.slice(1)] = decodeURIComponent(pathParts[i]);
+                        return true;
+                    }
+                    return part === pathParts[i];
+                });
+
+                if (isMatch) {
+                    return { view: route.view, params };
+                }
+            }
+            return null;
+        },
+        // View-функція головної сторінки (/)
+        renderHome() {
+            this.currentView = 'home';
+            this.statusFilter = 'all';
+            this.selectedBookId = null;
+        },
+        // View-функція фільтрації за статусом (/status/:status)
+        renderStatus(params) {
+            const allowedStatuses = ['done', 'reading', 'planning'];
+            if (!allowedStatuses.includes(params.status)) {
+                this.renderNotFound();
+                return;
+            }
+            this.currentView = 'status';
+            this.statusFilter = params.status;
+            this.selectedBookId = null;
+        },
+        // View-функція сторінки деталей книги (/books/:id)
+        renderBookDetail(params) {
+            this.currentView = 'book-detail';
+            this.selectedBookId = params.id;
+        },
+        // View-функція для неіснуючих маршрутів (404)
+        renderNotFound() {
+            this.currentView = 'not-found';
+            this.selectedBookId = null;
+        },
+        // Визначення маршруту за шляхом та рендер відповідного екрана
+        renderRoute(rawPath) {
+            const matched = this.matchRoute(rawPath);
+            if (!matched) {
+                this.renderNotFound();
+                return;
+            }
+            matched.view(this, matched.params);
+        },
+        // Перехід на новий маршрут без перезавантаження сторінки через History API
+        navigate(path) {
+            if (window.location.pathname !== path) {
+                history.pushState(null, '', path);
+            }
+            this.renderRoute(path);
+        },
+        // Видалення книги зі сторінки деталей із поверненням на головну
+        async deleteBookAndGoHome(id) {
+            await this.deleteBook(id);
+            this.navigate('/');
+        },
+
         // Ініціалізація сховища: одноразова міграція з localStorage у IndexedDB та завантаження книг
         async initStorage() {
             try {
@@ -494,6 +606,19 @@ Vue.createApp({
     },
     async mounted() {
         await this.initStorage();
+        this.renderRoute(window.location.pathname);
+
+        window.addEventListener('popstate', () => {
+            this.renderRoute(window.location.pathname);
+        });
+
+        document.addEventListener('click', (event) => {
+            const link = event.target.closest('a[data-link]');
+            if (!link) return;
+            event.preventDefault();
+            this.navigate(link.getAttribute('href'));
+        });
+
         this.loadBooks(this.searchQuery);
     }
 }).mount('#app');

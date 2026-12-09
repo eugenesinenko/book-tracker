@@ -10,123 +10,161 @@
 </head>
 <body>
     <header>
-    <h1>Трекер прочитаних книг</h1>
-    <nav>
-        <a href="#add-book">Додати нову книгу</a>
-        <a href="#my-books">Мої книги</a>
-        <a href="#search-books">Пошук книг</a>
-    </nav>
+        <h1>Трекер прочитаних книг</h1>
+        <nav>
+            <a href="/" data-link>Усі книги</a>
+            <a href="/status/done" data-link>Прочитано</a>
+            <a href="/status/reading" data-link>Читаю</a>
+            <a href="/status/planning" data-link>В планах</a>
+        </nav>
     </header>
     <div class="layout-wrapper" id="app">
-    <main>
-        <section id="add-book">
-            <h2>Додати книгу</h2>
-            <form action="#" method="POST" id="new-book-form" @submit.prevent="addBook">
-                <div>
-                    <label for="book-title">Назва книги:</label>
-                    <input type="text" id="book-title" name="title" v-model.trim="newBook.title" placeholder="Наприклад: Кайдашева сімʼя" required>
-                </div>
-                <div>
-                    <label for="book-author">Автор:</label>
-                    <input type="text" id="book-author" name="author" v-model.trim="newBook.author" @input="validateAuthor" placeholder="Наприклад: Іван Нечуй-Левицький" required pattern="[^0-9]+">
-                </div>
-                <div>
-                    <label for="book-pages">Кількість сторінок:</label>
-                    <input type="number" id="book-pages" name="pages" v-model.number="newBook.pages" placeholder="Наприклад: 150" required min="1">
+    <main id="spa-view">
+        <template v-if="currentView === 'home' || currentView === 'status'">
+            <section id="add-book">
+                <h2>Додати книгу</h2>
+                <form action="#" method="POST" id="new-book-form" @submit.prevent="addBook">
+                    <div>
+                        <label for="book-title">Назва книги:</label>
+                        <input type="text" id="book-title" name="title" v-model.trim="newBook.title" placeholder="Наприклад: Кайдашева сімʼя" required>
                     </div>
                     <div>
-                    <label for="book-status">Статус:</label>
-                    <select id="book-status" name="status" v-model="newBook.status" required>
-                    <option value="done">Прочитано</option>
-                    <option value="reading">В процесі</option>
-                    <option value="planning">Планую</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="book-rating">Оцінка:</label>
-                    <select
-                        id="book-rating"
-                        name="rating"
-                        v-model.number="newBook.rating"
-                        :disabled="newBook.status === 'planning'"
-                    >
-                        <option :value="0">Без оцінки</option>
-                        <option :value="5">5 - Чудово</option>
-                        <option :value="4">4</option>
-                        <option :value="3">3</option>
-                        <option :value="2">2</option>
-                        <option :value="1">1 - Погано</option>
-                    </select>
-                </div>
-                <button type="submit">Додати</button>
-            </form>
-        </section>
-<section id="my-books">
-            <h2>Моя бібліотека</h2>
-            <div class="filter-bar">
-                <span>Фільтр за статусом:</span>
-                <button type="button" class="filter-btn" :class="{ active: statusFilter === 'all' }" @click="statusFilter = 'all'">Усі ({{ books.length }})</button>
-                <button type="button" class="filter-btn" :class="{ active: statusFilter === 'done' }" @click="statusFilter = 'done'">Прочитано ({{ doneCount }})</button>
-                <button type="button" class="filter-btn" :class="{ active: statusFilter === 'reading' }" @click="statusFilter = 'reading'">Читаю ({{ readingCount }})</button>
-                <button type="button" class="filter-btn" :class="{ active: statusFilter === 'planning' }" @click="statusFilter = 'planning'">В планах ({{ planningCount }})</button>
-            </div>
+                        <label for="book-author">Автор:</label>
+                        <input type="text" id="book-author" name="author" v-model.trim="newBook.author" @input="validateAuthor" placeholder="Наприклад: Іван Нечуй-Левицький" required pattern="[^0-9]+">
+                    </div>
+                    <div>
+                        <label for="book-pages">Кількість сторінок:</label>
+                        <input type="number" id="book-pages" name="pages" v-model.number="newBook.pages" placeholder="Наприклад: 150" required min="1">
+                    </div>
+                    <div>
+                        <label for="book-status">Статус:</label>
+                        <select id="book-status" name="status" v-model="newBook.status" required>
+                            <option value="done">Прочитано</option>
+                            <option value="reading">В процесі</option>
+                            <option value="planning">Планую</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="book-rating">Оцінка:</label>
+                        <select
+                            id="book-rating"
+                            name="rating"
+                            v-model.number="newBook.rating"
+                            :disabled="newBook.status === 'planning'"
+                        >
+                            <option :value="0">Без оцінки</option>
+                            <option :value="5">5 - Чудово</option>
+                            <option :value="4">4</option>
+                            <option :value="3">3</option>
+                            <option :value="2">2</option>
+                            <option :value="1">1 - Погано</option>
+                        </select>
+                    </div>
+                    <button type="submit">Додати</button>
+                </form>
+            </section>
 
-            <p class="error-message" v-if="dbErrorMessage" v-text="dbErrorMessage"></p>
-            <p class="empty-hint" v-if="filteredBooks.length === 0">
-                У бібліотеці поки немає книг за обраним фільтром. Додайте книгу через форму або збережіть із результатів пошуку.
-            </p>
+            <section id="my-books">
+                <h2>{{ libraryHeading }}</h2>
+                <div class="filter-bar">
+                    <span>Фільтр за статусом:</span>
+                    <a href="/" data-link class="filter-btn" :class="{ active: statusFilter === 'all' }">Усі ({{ books.length }})</a>
+                    <a href="/status/done" data-link class="filter-btn" :class="{ active: statusFilter === 'done' }">Прочитано ({{ doneCount }})</a>
+                    <a href="/status/reading" data-link class="filter-btn" :class="{ active: statusFilter === 'reading' }">Читаю ({{ readingCount }})</a>
+                    <a href="/status/planning" data-link class="filter-btn" :class="{ active: statusFilter === 'planning' }">В планах ({{ planningCount }})</a>
+                </div>
 
-            <div class="cards" id="books-list">
+                <p class="error-message" v-if="dbErrorMessage" v-text="dbErrorMessage"></p>
+                <p class="empty-hint" v-if="filteredBooks.length === 0">
+                    У бібліотеці поки немає книг за обраним фільтром. Додайте книгу через форму або збережіть із результатів пошуку.
+                </p>
+
+                <div class="cards" id="books-list">
+                    <book-row
+                        v-for="book in filteredBooks"
+                        :key="book.id"
+                        :id="book.id"
+                        :title="book.title"
+                        :author="book.author"
+                        :year="book.year"
+                        :pages="book.pages"
+                        :current-page="book.currentPage || 0"
+                        :status="book.status"
+                        :rating="book.rating"
+                        @toggle-status="toggleStatus"
+                        @update-rating="updateRating"
+                        @update-progress="updateProgress"
+                        @delete-book="deleteBook"
+                    ></book-row>
+                </div>
+            </section>
+
+            <section id="search-books">
+                <h2>Пошук книг в Open Library</h2>
+                <div class="api-controls">
+                    <form id="search-form" class="search-form" @submit.prevent="loadBooks(searchQuery)">
+                        <label for="search-input">Пошук книг в Open library:</label>
+                        <div class="search-row">
+                            <input type="search" id="search-input" name="query" v-model="searchQuery" placeholder="Введіть назву книги" required>
+                            <button type="submit" id="search-btn" :disabled="isLoading">Пошук</button>
+                            <button type="button" id="refresh-btn" :disabled="isLoading" @click="loadBooks(searchQuery)">Оновити</button>
+                        </div>
+                    </form>
+                </div>
+                <p id="loading-status" class="status-message" v-if="isLoading">Завантаження...</p>
+                <p id="error-message" class="error-message" v-if="errorMessage" v-text="errorMessage"></p>
+                <div class="cards" id="search-results-list">
+                    <article class="book-card unread" v-for="item in searchResults" :key="item.id">
+                        <div class="book-cover">Обкладинка</div>
+                        <div class="book-info">
+                            <h3>{{ item.title }}</h3>
+                            <p><strong>Автор: </strong>{{ item.author }}</p>
+                            <p><strong>Рік видання: </strong>{{ item.year }}</p>
+                            <button
+                                type="button"
+                                class="save-btn"
+                                :disabled="isBookSaved(item.id)"
+                                @click="saveFromSearch(item)"
+                            >
+                                {{ isBookSaved(item.id) ? 'У бібліотеці' : 'Зберегти до бібліотеки' }}
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </template>
+
+        <section id="book-detail-view" v-else-if="currentView === 'book-detail'">
+            <a href="/" data-link class="back-link">Назад до бібліотеки</a>
+            <h2>Деталі книги</h2>
+            <div v-if="selectedBook" class="detail-wrapper">
                 <book-row
-                    v-for="book in filteredBooks"
-                    :key="book.id"
-                    :id="book.id"
-                    :title="book.title"
-                    :author="book.author"
-                    :year="book.year"
-                    :pages="book.pages"
-                    :current-page="book.currentPage || 0"
-                    :status="book.status"
-                    :rating="book.rating"
+                    :id="selectedBook.id"
+                    :title="selectedBook.title"
+                    :author="selectedBook.author"
+                    :year="selectedBook.year"
+                    :pages="selectedBook.pages"
+                    :current-page="selectedBook.currentPage || 0"
+                    :status="selectedBook.status"
+                    :rating="selectedBook.rating"
+                    :is-detail="true"
                     @toggle-status="toggleStatus"
                     @update-rating="updateRating"
                     @update-progress="updateProgress"
-                    @delete-book="deleteBook"
+                    @delete-book="deleteBookAndGoHome"
                 ></book-row>
             </div>
+            <div v-else class="not-found-box">
+                <h3>Книгу не знайдено</h3>
+                <p>Запис із таким ідентифікатором відсутній у бібліотеці.</p>
+                <a href="/" data-link class="filter-btn active">Повернутися на головну</a>
+            </div>
         </section>
-        <section id="search-books">
-            <h2>Пошук книг в Open Library</h2>
-            <div class="api-controls">
-                <form id="search-form" class="search-form" @submit.prevent="loadBooks(searchQuery)">
-                    <label for="search-input">Пошук книг в Open library:</label>
-                    <div class="search-row">
-                        <input type="search" id="search-input" name="query" v-model="searchQuery" placeholder="Введіть назву книги" required>
-                        <button type="submit" id="search-btn" :disabled="isLoading">Пошук</button>
-                        <button type="button" id="refresh-btn" :disabled="isLoading" @click="loadBooks(searchQuery)">Оновити</button>
-                    </div>
-                </form>
-            </div>
-            <p id="loading-status" class="status-message" v-if="isLoading">Завантаження...</p>
-            <p id="error-message" class="error-message" v-if="errorMessage" v-text="errorMessage"></p>
-            <div class="cards" id="search-results-list">
-                <article class="book-card unread" v-for="item in searchResults" :key="item.id">
-                    <div class="book-cover">Обкладинка</div>
-                    <div class="book-info">
-                        <h3>{{ item.title }}</h3>
-                        <p><strong>Автор: </strong>{{ item.author }}</p>
-                        <p><strong>Рік видання: </strong>{{ item.year }}</p>
-                        <button
-                            type="button"
-                            class="save-btn"
-                            :disabled="isBookSaved(item.id)"
-                            @click="saveFromSearch(item)"
-                        >
-                            {{ isBookSaved(item.id) ? 'У бібліотеці' : 'Зберегти до бібліотеки' }}
-                        </button>
-                    </div>
-                </article>
-            </div>
+
+        <section id="not-found-view" class="not-found-box" v-else>
+            <h2>404 — Сторінку не знайдено</h2>
+            <p>Запитаний маршрут не існує в застосунку.</p>
+            <a href="/" data-link class="filter-btn active">Повернутися на головну</a>
         </section>
     </main>
     <aside>
@@ -141,7 +179,11 @@
     </aside>
     </div>
     <footer>
-        <p>&copy; Сіненко Євген Сергійович, ФІОТ, ІП-53, 2026, Трекер прочитаних книг</p>
+        <p>
+            &copy; Сіненко Євген Сергійович, ФІОТ, ІП-53, 2026, Трекер прочитаних книг
+            &nbsp;|&nbsp;
+            <a href="/not-found" data-link class="footer-link">Сторінка 404</a>
+        </p>
     </footer>
 </body>
 </html>
