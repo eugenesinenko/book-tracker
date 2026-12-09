@@ -3,6 +3,12 @@
 const API_BASE_URL = '/api/books';
 const RESULTS_LIMIT = 10;
 
+// Функція екранування HTML-спецсимволів для захисту від XSS
+function escapeHtml(str) {
+    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return String(str).replace(/[&<>"']/g, (ch) => map[ch]);
+}
+
 // Ключі для localStorage та параметри бази IndexedDB
 const LS_BOOKS_KEY = 'bookTracker_books';
 const LS_MIGRATED_KEY = 'bookTracker_migrated';
@@ -135,10 +141,10 @@ const BookRow = {
         <article class="book-card" :class="{ unread: status !== 'done', 'detail-card': isDetail }" :data-pages="totalPagesSafe">
             <div class="book-cover">Обкладинка</div>
             <div class="book-info">
-                <h3>
-                    <a v-if="!isDetail" :href="detailUrl" data-link class="book-title-link">{{ title }}</a>
-                    <span v-else>{{ title }}</span>
-                </h3>
+            <h3>
+                <a v-if="!isDetail" :href="detailUrl" data-link class="book-title-link">{{ title }}</a>
+                <span v-else>{{ title }}</span>
+            </h3>
                 <p><strong>Автор: </strong>{{ author }}</p>
                 <p><strong>Рік видання: </strong>{{ year }}</p>
                 <p v-if="isDetail"><strong>Ідентифікатор запису: </strong>{{ id }}</p>
