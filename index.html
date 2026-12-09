@@ -14,7 +14,7 @@
     <nav>
         <a href="#add-book">Додати нову книгу</a>
         <a href="#my-books">Мої книги</a>
-        <a href="search-books">Пошук книг</a>
+        <a href="#search-books">Пошук книг</a>
     </nav>
     </header>
     <div class="layout-wrapper" id="app">
@@ -44,12 +44,17 @@
                 </div>
                 <div>
                     <label for="book-rating">Оцінка:</label>
-                    <select id="book-rating" name="rating" v-model.number="newBook.rating">
+                    <select
+                        id="book-rating"
+                        name="rating"
+                        v-model.number="newBook.rating"
+                        :disabled="newBook.status === 'planning'"
+                    >
                         <option :value="0">Без оцінки</option>
                         <option :value="5">5 - Чудово</option>
-                        <option :value="4">4 - Добре</option>
-                        <option :value="3">3 - Нормально</option>
-                        <option :value="2">2 - Слабко</option>
+                        <option :value="4">4</option>
+                        <option :value="3">3</option>
+                        <option :value="2">2</option>
                         <option :value="1">1 - Погано</option>
                     </select>
                 </div>
@@ -80,10 +85,12 @@
                     :author="book.author"
                     :year="book.year"
                     :pages="book.pages"
+                    :current-page="book.currentPage || 0"
                     :status="book.status"
                     :rating="book.rating"
                     @toggle-status="toggleStatus"
                     @update-rating="updateRating"
+                    @update-progress="updateProgress"
                     @delete-book="deleteBook"
                 ></book-row>
             </div>
@@ -129,6 +136,7 @@
             <li id="stat-done">Прочитано: {{ doneCount }}</li>
             <li id="stat-reading">В процесі: {{ readingCount }}</li>
             <li id="stat-planning">В планах: {{ planningCount }}</li>
+            <li id="stat-pages">Прочитано сторінок: {{ totalPagesRead }}</li>
         </ul>
     </aside>
     </div>
