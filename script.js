@@ -1,6 +1,6 @@
 // Обранo фреймворк Vue 3 завдяки простому декларативному шаблону v-for та вбудованій реактивності стану без ручного керування DOM
 
-const API_BASE_URL = 'https://openlibrary.org/search.json';
+const API_BASE_URL = '/api/books';
 const RESULTS_LIMIT = 10;
 
 // Ключі для localStorage та параметри бази IndexedDB
@@ -406,50 +406,49 @@ Vue.createApp({
                 this.books = loadFromLocalStorage();
             }
         },
-        // Завантаження списку книг із Open Library Search API (https://openlibrary.org/search.json)
-        async loadBooks(query) {
-            const trimmedQuery = query.trim();
-            if (!trimmedQuery) {
-                this.errorMessage = 'Введіть назву книги для пошуку.';
-                return;
-            }
+// Завантаження списку книг із локального Node.js-сервера (GET /api/books)
+        async loadBooks(query = '') {
+            const trimmedQuery = query.trim().toLowerCase();
 
             this.errorMessage = '';
             this.isLoading = true;
 
             try {
-                const fields = 'key,title,author_name,first_publish_year,number_of_pages_median';
-                const url = `${API_BASE_URL}?q=${encodeURIComponent(trimmedQuery)}&limit=${RESULTS_LIMIT}&fields=${fields}`;
-                const response = await fetch(url);
+                const response = await fetch(API_BASE_URL);
 
                 if (!response.ok) {
                     throw new Error(`Сервер відповів кодом помилки: ${response.status}`);
                 }
 
                 const data = await response.json();
-                console.log('Отримано дані від Open Library API:', data);
+                console.log('Отримано дані від локального сервера /api/books:', data);
 
-                if (!data.docs || data.docs.length === 0) {
+                const matchedBooks = trimmedQuery
+                    ? data.filter(item =>
+                        item.title.toLowerCase().includes(trimmedQuery) ||
+                        item.author.toLowerCase().includes(trimmedQuery)
+                    )
+                    : data;
+
+                if (matchedBooks.length === 0) {
                     this.searchResults = [];
                     this.errorMessage = 'За запитом нічого не знайдено';
                     return;
                 }
 
-                this.searchResults = data.docs.map((item, index) => ({
-                    id: String(item.key || `${Date.now()}-${index}`),
+                this.searchResults = matchedBooks.map(item => ({
+                    id: String(item.id),
                     title: item.title || 'Без назви',
-                    author: Array.isArray(item.author_name) && item.author_name.length > 0
-                        ? item.author_name.join(', ')
-                        : 'Невідомий автор',
-                    year: item.first_publish_year || 'Невідомо',
-                    pages: item.number_of_pages_median || 0,
+                    author: item.author || 'Невідомий автор',
+                    year: item.year || 'Невідомо',
+                    pages: Number(item.pages) || 0,
                     currentPage: 0,
                     status: 'planning',
                     rating: 0
                 }));
             } catch (error) {
-                this.errorMessage = 'Не вдалося завантажити книги. Перевірте підключення до інтернету та натисніть «Оновити».';
-                console.error('Помилка під час запиту до Open Library API:', error);
+                this.errorMessage = 'Не вдалося завантажити книги з локального сервера. Перевірте, чи запущено node server.js.';
+                console.error('Помилка під час запиту до /api/books:', error);
             } finally {
                 this.isLoading = false;
             }

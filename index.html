@@ -100,12 +100,12 @@
             </section>
 
             <section id="search-books">
-                <h2>Пошук книг в Open Library</h2>
+                <h2>Каталог книг (локальний сервер Node.js)</h2>
                 <div class="api-controls">
                     <form id="search-form" class="search-form" @submit.prevent="loadBooks(searchQuery)">
-                        <label for="search-input">Пошук книг в Open library:</label>
+                        <label for="search-input">Пошук у каталозі сервера:</label>
                         <div class="search-row">
-                            <input type="search" id="search-input" name="query" v-model="searchQuery" placeholder="Введіть назву книги" required>
+                            <input type="search" id="search-input" name="query" v-model="searchQuery" placeholder="Введіть назву або автора (або залиште порожнім)">
                             <button type="submit" id="search-btn" :disabled="isLoading">Пошук</button>
                             <button type="button" id="refresh-btn" :disabled="isLoading" @click="loadBooks(searchQuery)">Оновити</button>
                         </div>
